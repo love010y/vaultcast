@@ -1,0 +1,6 @@
+name = "vaultcast"
+pages_build_output_dir = "frontend/out"
+compatibility_date = "2024-07-11"
+
+[build]
+command = "cd frontend && npm install && npm run build"
