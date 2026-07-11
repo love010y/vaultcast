@@ -34,9 +34,9 @@ graph TD
     Freighter -->|Signed TX| RPC[Soroban RPC]
 
     subgraph "Soroban Smart Contracts (Testnet)"
-        Pool[Liquidity Pool (vaultcast-matrix)]
-        Token[VCT Token - SAC]
-        Router[Router (vaultcast-router)]
+        Pool["Liquidity Pool (vaultcast-matrix)"]
+        Token["VCT Token - SAC"]
+        Router["Router (vaultcast-router)"]
     end
 
     RPC --> Pool
