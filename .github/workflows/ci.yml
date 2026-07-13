@@ -1,4 +1,4 @@
-name: SecureStream CI/CD
+name: VaultCast CI/CD
 
 on:
   push:
@@ -89,14 +89,14 @@ jobs:
         with:
           workspaces: contracts
 
-      - name: Build secure-stream-token
-        run: cd contracts/secure-stream-token && cargo build --target wasm32-unknown-unknown --release
+      - name: Build vaultcast-token
+        run: cd contracts/vaultcast-token && cargo build --target wasm32-unknown-unknown --release
 
-      - name: Build secure-stream-pool
-        run: cd contracts/secure-stream-pool && cargo build --target wasm32-unknown-unknown --release
+      - name: Build vaultcast-matrix
+        run: cd contracts/vaultcast-matrix && cargo build --target wasm32-unknown-unknown --release
 
-      - name: Build secure-stream-bridge
-        run: cd contracts/secure-stream-bridge && cargo build --target wasm32-unknown-unknown --release
+      - name: Build vaultcast-router
+        run: cd contracts/vaultcast-router && cargo build --target wasm32-unknown-unknown --release
 
       - name: Upload WASM artifacts
         uses: actions/upload-artifact@v4
@@ -128,7 +128,7 @@ jobs:
       - run: cd frontend && npm test
 
   # ─────────────────────────────────────────────
-  # JOB 5 — Build Next.js frontend
+  # JOB 5 — Build Next.js frontend (static export)
   # ─────────────────────────────────────────────
   build-frontend:
     name: Build Next.js frontend
@@ -137,7 +137,7 @@ jobs:
     env:
       NEXT_PUBLIC_STELLAR_NETWORK: TESTNET
       NEXT_PUBLIC_HORIZON_URL: https://horizon-testnet.stellar.org
-      NEXT_PUBLIC_SOROBAN_RPC: https://soroban-testnet.stellar.org
+      NEXT_PUBLIC_SOROBAN_RPC_URL: https://soroban-testnet.stellar.org
     steps:
       - uses: actions/checkout@v4
 
@@ -155,52 +155,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nextjs-build
-          path: frontend/.next/
-
-  # ─────────────────────────────────────────────
-  # JOB 6 — Deploy preview to Vercel (PRs only)
-  # ─────────────────────────────────────────────
-  deploy-preview:
-    name: Deploy preview to Vercel
-    runs-on: ubuntu-latest
-    needs: [build-contracts, build-frontend]
-    # PR-only. Requires the VERCEL_TOKEN repo secret; the CI badge tracks
-    # pushes to main (where this job is skipped), so a missing token never
-    # turns the main-branch badge red.
-    if: github.event_name == 'pull_request'
-    permissions:
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - run: npm install -g vercel
-
-      - name: Deploy preview
-        id: deploy
-        run: |
-          cd frontend
-          PREVIEW_URL=$(vercel deploy --token=${{ secrets.VERCEL_TOKEN }} --yes)
-          echo "url=$PREVIEW_URL" >> $GITHUB_OUTPUT
-
-      - name: Comment preview URL on PR
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: [
-                '## ✅ Preview Deployed',
-                '',
-                `**URL:** ${{ steps.deploy.outputs.url }}`,
-                '**Network:** Stellar Testnet',
-                `**Commit:** ${context.sha.substring(0,7)}`
-              ].join('\n')
-            })
-
-
+          path: frontend/out/
