@@ -1,5 +1,5 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, String, symbol_short};
+use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env, String};
 
 #[contracttype]
 pub enum DataKey {
@@ -34,8 +34,10 @@ impl VaultcastToken {
 
         let mut balance = Self::balance(env.clone(), to.clone());
         balance += amount;
-        env.storage().persistent().set(&DataKey::Balance(to.clone()), &balance);
-        
+        env.storage()
+            .persistent()
+            .set(&DataKey::Balance(to.clone()), &balance);
+
         env.events().publish((symbol_short!("mint"), to), amount);
     }
 
@@ -50,8 +52,10 @@ impl VaultcastToken {
             panic!("insufficient balance");
         }
         balance -= amount;
-        env.storage().persistent().set(&DataKey::Balance(from.clone()), &balance);
-        
+        env.storage()
+            .persistent()
+            .set(&DataKey::Balance(from.clone()), &balance);
+
         env.events().publish((symbol_short!("burn"), from), amount);
     }
 
@@ -66,16 +70,24 @@ impl VaultcastToken {
             panic!("insufficient balance");
         }
         from_balance -= amount;
-        env.storage().persistent().set(&DataKey::Balance(from.clone()), &from_balance);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Balance(from.clone()), &from_balance);
 
         let mut to_balance = Self::balance(env.clone(), to.clone());
         to_balance += amount;
-        env.storage().persistent().set(&DataKey::Balance(to.clone()), &to_balance);
-        
-        env.events().publish((symbol_short!("transfer"), from, to), amount);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Balance(to.clone()), &to_balance);
+
+        env.events()
+            .publish((symbol_short!("transfer"), from, to), amount);
     }
 
     pub fn balance(env: Env, id: Address) -> i128 {
-        env.storage().persistent().get(&DataKey::Balance(id)).unwrap_or(0)
+        env.storage()
+            .persistent()
+            .get(&DataKey::Balance(id))
+            .unwrap_or(0)
     }
 }

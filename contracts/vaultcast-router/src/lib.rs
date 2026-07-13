@@ -1,5 +1,5 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, Symbol, Vec, IntoVal};
+use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, IntoVal, Symbol, Vec};
 
 #[contracttype]
 pub enum DataKey {
@@ -20,7 +20,13 @@ impl VaultcastRouter {
         env.storage().instance().set(&DataKey::FeeTaker, &fee_taker);
     }
 
-    pub fn execute_trade_with_fee(env: Env, to: Address, amount_in: i128, min_amount_out: i128, token_in: Address) -> i128 {
+    pub fn execute_trade_with_fee(
+        env: Env,
+        to: Address,
+        amount_in: i128,
+        min_amount_out: i128,
+        token_in: Address,
+    ) -> i128 {
         to.require_auth();
         let matrix: Address = env.storage().instance().get(&DataKey::Matrix).unwrap();
         let fee_taker: Address = env.storage().instance().get(&DataKey::FeeTaker).unwrap();
@@ -33,10 +39,13 @@ impl VaultcastRouter {
             env.invoke_contract::<()>(&token_in, &Symbol::new(&env, "transfer"), transfer_fee_args);
         }
 
-        let swap_args: Vec<soroban_sdk::Val> = (&to, amount_after_fee, min_amount_out, &token_in).into_val(&env);
-        let amount_out: i128 = env.invoke_contract(&matrix, &Symbol::new(&env, "execute_trade"), swap_args);
+        let swap_args: Vec<soroban_sdk::Val> =
+            (&to, amount_after_fee, min_amount_out, &token_in).into_val(&env);
+        let amount_out: i128 =
+            env.invoke_contract(&matrix, &Symbol::new(&env, "execute_trade"), swap_args);
 
-        env.events().publish((Symbol::new(&env, "route_trade"), to.clone()), amount_out);
+        env.events()
+            .publish((Symbol::new(&env, "route_trade"), to.clone()), amount_out);
         amount_out
     }
 }
