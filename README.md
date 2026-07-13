@@ -148,6 +148,10 @@ Plus: loading/pending spinners during submission, trustline errors ([`useTrustli
 
 ![VaultCast walkthrough demo](./screenshots/demo.gif)
 
+### CI/CD Tests
+
+![CI/CD Tests Passed](./screenshots/ci_cd_passed.png)
+
 ---
 
 ## 🚦 Setup Instructions
