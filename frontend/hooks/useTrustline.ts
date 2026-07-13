@@ -69,8 +69,8 @@ export const useTrustline = (publicKey: string) => {
 
   return {
     hasTrustline: data?.hasTrustline || false,
-    sstBalance: data?.sstBalance || '0',
-    sstLimit: data?.sstLimit || '0',
+    vctBalance: data?.vctBalance || '0',
+    vctLimit: data?.vctLimit || '0',
     isLoading,
     isAdding,
     addError,

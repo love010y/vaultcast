@@ -3,7 +3,7 @@ import useSWR from 'swr';
 import { fetchPrice } from '@/lib/stellarReads';
 
 export const useVCTPrice = () => {
-  const { data, isLoading } = useSWR('sst-price', fetchPrice, { refreshInterval: 5000 });
+  const { data, isLoading } = useSWR('vct-price', fetchPrice, { refreshInterval: 5000 });
 
   return {
     price: data?.price || '0.00',

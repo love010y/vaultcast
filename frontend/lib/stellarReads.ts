@@ -27,7 +27,7 @@ const DUMMY_SOURCE = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 const XLM_PRICE_USD = 0.12;
 const VCT_PRICE_USD = 0.05;
 
-/** Read (sst_reserve, xlm_reserve) in raw stroops via a get_reserves simulation. */
+/** Read (vct_reserve, xlm_reserve) in raw stroops via a get_reserves simulation. */
 async function getReservesRaw(): Promise<[string, string]> {
   if (!POOL) return ['0', '0'];
   const server = new SorobanRpc.Server(RPC);
@@ -52,8 +52,8 @@ async function getReservesRaw(): Promise<[string, string]> {
 
 export async function fetchPrice() {
   try {
-    const [sst, xlm] = await getReservesRaw();
-    const ra = Number(sst);
+    const [vct, xlm] = await getReservesRaw();
+    const ra = Number(vct);
     const rb = Number(xlm);
     const price = ra > 0 ? rb / ra : 0.05;
     return { price: price.toFixed(6), change24h: '0.00' };
@@ -64,13 +64,13 @@ export async function fetchPrice() {
 
 export async function fetchPoolStats() {
   try {
-    const [sstReserve, xlmReserve] = await getReservesRaw();
+    const [vctReserve, xlmReserve] = await getReservesRaw();
     const xlmNum = Number(xlmReserve) / 1e7;
-    const sstNum = Number(sstReserve) / 1e7;
-    const tvl = (xlmNum * XLM_PRICE_USD + sstNum * VCT_PRICE_USD).toFixed(2);
-    return { tvl, xlmReserve, sstReserve, volume24h: '0', apy: '12.5' };
+    const vctNum = Number(vctReserve) / 1e7;
+    const tvl = (xlmNum * XLM_PRICE_USD + vctNum * VCT_PRICE_USD).toFixed(2);
+    return { tvl, xlmReserve, vctReserve, volume24h: '0', apy: '12.5' };
   } catch {
-    return { tvl: '0', xlmReserve: '0', sstReserve: '0', volume24h: '0', apy: '12.5' };
+    return { tvl: '0', xlmReserve: '0', vctReserve: '0', volume24h: '0', apy: '12.5' };
   }
 }
 
@@ -123,19 +123,19 @@ export async function fetchEvents() {
 }
 
 export async function fetchBalances(publicKey: string) {
-  const empty = { sstBalance: '0', xlmBalance: '0', hasTrustline: false, sstLimit: '0' };
+  const empty = { vctBalance: '0', xlmBalance: '0', hasTrustline: false, vctLimit: '0' };
   try {
     const res = await fetch(`${HORIZON}/accounts/${publicKey}`);
     if (!res.ok) return empty;
     const account = await res.json();
     const balances: any[] = account.balances || [];
     const xlmEntry = balances.find((b) => b.asset_type === 'native');
-    const sstEntry = balances.find((b) => b.asset_code === 'VCT' && b.asset_issuer === ISSUER);
+    const vctEntry = balances.find((b) => b.asset_code === 'VCT' && b.asset_issuer === ISSUER);
     return {
-      sstBalance: sstEntry?.balance ?? '0',
+      vctBalance: vctEntry?.balance ?? '0',
       xlmBalance: xlmEntry?.balance ?? '0',
-      hasTrustline: !!sstEntry,
-      sstLimit: sstEntry?.limit ?? '0',
+      hasTrustline: !!vctEntry,
+      vctLimit: vctEntry?.limit ?? '0',
     };
   } catch {
     return empty;

@@ -196,7 +196,7 @@ npm run build      # output: 'export' → produces frontend/out/
 | Build command | `cd frontend && npm install && npm run build` |
 | Build output directory | `frontend/out` |
 
-The contract addresses are baked into [`lib/stellarReads.ts`](frontend/lib/stellarReads.ts) as defaults, so it works with no env config. To override, add `NEXT_PUBLIC_POOL_CONTRACT_ADDRESS`, `NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS`, `NEXT_PUBLIC_SST_ISSUER`, `NEXT_PUBLIC_SOROBAN_RPC_URL`, and `NEXT_PUBLIC_HORIZON_URL` in the Pages **Environment variables** (Production) before building.
+The contract addresses are baked into [`lib/stellarReads.ts`](frontend/lib/stellarReads.ts) as defaults, so it works with no env config. To override, add `NEXT_PUBLIC_POOL_CONTRACT_ADDRESS`, `NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS`, `NEXT_PUBLIC_VCT_ISSUER`, `NEXT_PUBLIC_SOROBAN_RPC_URL`, and `NEXT_PUBLIC_HORIZON_URL` in the Pages **Environment variables** (Production) before building.
 
 CLI alternative:
 ```bash

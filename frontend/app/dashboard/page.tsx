@@ -61,7 +61,7 @@ const EventRow = ({ event }: { event: ContractEvent }) => (
 
 export default function DashboardPage() {
   const { isConnected, connect, publicKey, network } = useFreighter();
-  const { sstBalance, xlmBalance, isLoading: balLoading } = useVCTBalance(publicKey);
+  const { vctBalance, xlmBalance, isLoading: balLoading } = useVCTBalance(publicKey);
   const { events, isLoading: eventsLoading } = useContractEvents();
 
   if (!isConnected) {
@@ -102,7 +102,7 @@ export default function DashboardPage() {
                 <Loader2 size={20} style={{ color: 'var(--accent)', animation: 'spin 1s linear infinite' }} />
               ) : (
                 <p style={{ fontSize: 32, fontWeight: 800 }}>
-                  {parseFloat(sstBalance).toLocaleString(undefined, { maximumFractionDigits: 4 })}
+                  {parseFloat(vctBalance).toLocaleString(undefined, { maximumFractionDigits: 4 })}
                   <span style={{ fontSize: 16, color: 'var(--accent)', marginLeft: 8 }}>VCT</span>
                 </p>
               )}

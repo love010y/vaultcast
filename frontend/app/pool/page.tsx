@@ -10,27 +10,27 @@ import { BottomNav } from '@/components/BottomNav';
 
 export default function PoolPage() {
   const { isConnected, connect, publicKey } = useFreighter();
-  const { sstBalance, xlmBalance, mutate: mutateVCT } = useVCTBalance(publicKey);
-  const { tvl, xlmReserve, sstReserve, apy, isLoading, mutate: mutatePool } = usePoolStats();
+  const { vctBalance, xlmBalance, mutate: mutateVCT } = useVCTBalance(publicKey);
+  const { tvl, xlmReserve, vctReserve, apy, isLoading, mutate: mutatePool } = usePoolStats();
   const [tab, setTab] = useState<'add' | 'remove'>('add');
-  const [sstAmt, setSstAmt] = useState('');
+  const [vctAmt, setVctAmt] = useState('');
   const [xlmAmt, setXlmAmt] = useState('');
   const [lpAmt, setLpAmt] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
 
-  const sstReserveNum = parseFloat(sstReserve) || 1;
+  const vctReserveNum = parseFloat(vctReserve) || 1;
   const xlmReserveNum = parseFloat(xlmReserve) || 1;
-  const ratio = xlmReserveNum / sstReserveNum;
+  const ratio = xlmReserveNum / vctReserveNum;
 
-  const handleSstChange = (v: string) => {
-    setSstAmt(v);
+  const handleVctChange = (v: string) => {
+    setVctAmt(v);
     if (v) setXlmAmt((parseFloat(v) * ratio).toFixed(6));
   };
 
   const submit = async () => {
     if (!isConnected || !publicKey) return connect();
-    if (tab === 'add' && (!sstAmt || parseFloat(sstAmt) <= 0)) return;
+    if (tab === 'add' && (!vctAmt || parseFloat(vctAmt) <= 0)) return;
     if (tab === 'remove' && (!lpAmt || parseFloat(lpAmt) <= 0)) return;
     
     setIsSubmitting(true);
@@ -50,11 +50,11 @@ export default function PoolPage() {
       let operation;
 
       if (tab === 'add') {
-        const sstStroops = Math.floor(parseFloat(sstAmt) * 1e7);
+        const vctStroops = Math.floor(parseFloat(vctAmt) * 1e7);
         const xlmStroops = Math.floor(parseFloat(xlmAmt) * 1e7);
         operation = contract.call('provision_capital',
           new Address(publicKey).toScVal(),
-          nativeToScVal(sstStroops, { type: 'i128' }),
+          nativeToScVal(vctStroops, { type: 'i128' }),
           nativeToScVal(xlmStroops, { type: 'i128' })
         );
       } else {
@@ -90,7 +90,7 @@ export default function PoolPage() {
       }
 
       setSuccessMsg(tab === 'add' ? `Added liquidity successfully!` : `Removed liquidity successfully!`);
-      setSstAmt(''); setXlmAmt(''); setLpAmt('');
+      setVctAmt(''); setXlmAmt(''); setLpAmt('');
       
       // Wait for ledger confirmation and refresh stats
       await new Promise(r => setTimeout(r, 4000));
@@ -130,7 +130,7 @@ export default function PoolPage() {
           </div>
           <div style={statStyle}>
             <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 14 }}>VCT Reserve</span>
-            <span style={{ fontWeight: 600 }}>{parseFloat(sstReserve).toLocaleString()} VCT</span>
+            <span style={{ fontWeight: 600 }}>{parseFloat(vctReserve).toLocaleString()} VCT</span>
           </div>
           <div style={{ ...statStyle, borderBottom: 'none' }}>
             <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 14 }}>XLM Reserve</span>
@@ -168,12 +168,12 @@ export default function PoolPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                     <label style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>VCT Amount</label>
                     <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)' }}>
-                      Bal: {parseFloat(sstBalance).toFixed(4)}
+                      Bal: {parseFloat(vctBalance).toFixed(4)}
                     </span>
                   </div>
                   <input
-                    type="number" placeholder="0.00" value={sstAmt}
-                    onChange={(e) => handleSstChange(e.target.value)}
+                    type="number" placeholder="0.00" value={vctAmt}
+                    onChange={(e) => handleVctChange(e.target.value)}
                     style={{
                       width: '100%', background: 'rgba(255,255,255,0.05)',
                       border: '1px solid var(--card-border)', borderRadius: 10,
@@ -190,7 +190,7 @@ export default function PoolPage() {
                   </div>
                   <input
                     type="number" placeholder="0.00" value={xlmAmt}
-                    onChange={(e) => { setXlmAmt(e.target.value); if (e.target.value) setSstAmt((parseFloat(e.target.value) / ratio).toFixed(6)); }}
+                    onChange={(e) => { setXlmAmt(e.target.value); if (e.target.value) setVctAmt((parseFloat(e.target.value) / ratio).toFixed(6)); }}
                     style={{
                       width: '100%', background: 'rgba(255,255,255,0.05)',
                       border: '1px solid var(--card-border)', borderRadius: 10,
@@ -198,7 +198,7 @@ export default function PoolPage() {
                     }}
                   />
                 </div>
-                {sstAmt && (
+                {vctAmt && (
                   <div style={{ background: 'rgba(139,92,246,0.08)', borderRadius: 10, padding: '10px 14px', fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>
                     Ratio: 1 VCT = {ratio.toFixed(4)} XLM
                   </div>

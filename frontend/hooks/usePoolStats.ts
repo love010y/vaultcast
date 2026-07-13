@@ -10,7 +10,7 @@ export const usePoolStats = () => {
     volume24h: data?.volume24h || '0',
     apy: data?.apy || '0',
     xlmReserve: data?.xlmReserve || '0',
-    sstReserve: data?.sstReserve || '0',
+    vctReserve: data?.vctReserve || '0',
     isLoading,
     mutate,
   };

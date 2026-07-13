@@ -152,14 +152,14 @@ function step3_deploy() {
 
   // Deploy SAC for VCT
   log(`Deploying SAC Wrapper for VCT:${ISSUER_PUB}…`);
-  let sstId;
+  let vctId;
   try {
-    sstId = soroban(`contract asset deploy --asset VCT:${ISSUER_PUB} --source-account ${ISSUER_SECRET}`);
-    ok(`VCT SAC deployed → ${sstId}`);
+    vctId = soroban(`contract asset deploy --asset VCT:${ISSUER_PUB} --source-account ${ISSUER_SECRET}`);
+    ok(`VCT SAC deployed → ${vctId}`);
   } catch (e) {
     if (e.message.includes('ExistingValue')) {
-      sstId = soroban(`contract id asset --asset VCT:${ISSUER_PUB}`).trim();
-      ok(`VCT SAC already exists → ${sstId}`);
+      vctId = soroban(`contract id asset --asset VCT:${ISSUER_PUB}`).trim();
+      ok(`VCT SAC already exists → ${vctId}`);
     } else {
       fail(`SAC deploy failed: ${e.message}`);
     }
@@ -170,7 +170,7 @@ function step3_deploy() {
     { name: 'Bridge',         wasm: path.join(WASM_DIR, 'vaultcast_router.optimized.wasm') },
   ];
 
-  const ids = { 'VCT Token': sstId };
+  const ids = { 'VCT Token': vctId };
   for (const { name, wasm } of contracts) {
     if (!fs.existsSync(wasm)) {
       fail(`WASM not found: ${wasm}\nRun: make build-contracts`);
@@ -186,19 +186,19 @@ function step3_deploy() {
   }
 
   return {
-    sstId:    ids['VCT Token'],
+    vctId:    ids['VCT Token'],
     poolId:   ids['Liquidity Pool'],
     bridgeId: ids['Bridge'],
   };
 }
 
 // ─── STEP 4 — Initialize contracts ───────────────────────────────────────────
-function step4_initialize(sstId, poolId, bridgeId) {
+function step4_initialize(vctId, poolId, bridgeId) {
   console.log('\n═══ STEP 4 — Initialize contracts ═══');
   const hashes = {};
 
   // VCT Token (SAC Wrapper) doesn't need initialization!
-  hashes.sstInit = 'SAC wrappers do not require initialization';
+  hashes.vctInit = 'SAC wrappers do not require initialization';
   ok('VCT SAC ready.');
 
   // Liquidity Pool
@@ -206,7 +206,7 @@ function step4_initialize(sstId, poolId, bridgeId) {
   try {
     const XLM_CONTRACT_ID = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC'; // native testnet XLM
     hashes.poolInit = invoke(poolId, ISSUER_SECRET, 'initialize',
-      `--token_a ${sstId} --token_b ${XLM_CONTRACT_ID}`
+      `--token_a ${vctId} --token_b ${XLM_CONTRACT_ID}`
     );
     ok(`Pool initialized — ${hashes.poolInit}`);
   } catch (e) {
@@ -255,11 +255,11 @@ function step6_save(data) {
     deployedAt: new Date().toISOString(),
     issuerPublicKey: ISSUER_PUB,
     distributorPublicKey: DISTRIBUTOR_PUB,
-    sstAsset: `VCT:${ISSUER_PUB}`,
+    vctAsset: `VCT:${ISSUER_PUB}`,
     VCTToken: {
-      contractId: data.sstId,
-      wasmHash: data.sstWasmHash || '',
-      initTxHash: data.sstInit || '',
+      contractId: data.vctId,
+      wasmHash: data.vctWasmHash || '',
+      initTxHash: data.vctInit || '',
     },
     LiquidityPool: {
       contractId: data.poolId,
@@ -296,13 +296,13 @@ async function main() {
   await step1_fund();
   await step2_mint_classic();
 
-  const { sstId, poolId, bridgeId } = step3_deploy();
-  const { sstInit, poolInit, bridgeInit } = step4_initialize(sstId, poolId, bridgeId);
+  const { vctId, poolId, bridgeId } = step3_deploy();
+  const { vctInit, poolInit, bridgeInit } = step4_initialize(vctId, poolId, bridgeId);
   const lpTxHash    = step5_liquidity(poolId);
 
   const record = step6_save({
-    sstId, poolId, bridgeId,
-    sstInit, poolInit, bridgeInit,
+    vctId, poolId, bridgeId,
+    vctInit, poolInit, bridgeInit,
     mintTxHash: 'Minted via setup-trustlines.js',
     lpTxHash,
   });

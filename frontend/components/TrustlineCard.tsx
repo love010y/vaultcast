@@ -7,7 +7,7 @@ import { useState } from 'react';
 import useSWR from 'swr';
 
 export function TrustlineCard({ publicKey }: { publicKey: string }) {
-  const { hasTrustline, sstBalance, sstLimit, isLoading, isAdding, addError, addTrustline } =
+  const { hasTrustline, vctBalance, vctLimit, isLoading, isAdding, addError, addTrustline } =
     useTrustline(publicKey);
   const { isValidating } = useSWR(publicKey ? `/api/balance/${publicKey}` : null);
   const [justAdded, setJustAdded] = useState(false);
@@ -106,7 +106,7 @@ export function TrustlineCard({ publicKey }: { publicKey: string }) {
               Trustline active
             </span>
             <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', marginLeft: 'auto' }}>
-              Limit: {parseFloat(sstLimit).toLocaleString()} VCT
+              Limit: {parseFloat(vctLimit).toLocaleString()} VCT
             </span>
             <RefreshCw
               size={12}
@@ -123,12 +123,12 @@ export function TrustlineCard({ publicKey }: { publicKey: string }) {
               <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>VCT Balance</span>
             </div>
             <motion.span
-              key={sstBalance}
+              key={vctBalance}
               initial={{ opacity: 0.4, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               style={{ fontSize: 22, fontWeight: 800 }}
             >
-              {parseFloat(sstBalance).toLocaleString(undefined, { maximumFractionDigits: 4 })}
+              {parseFloat(vctBalance).toLocaleString(undefined, { maximumFractionDigits: 4 })}
               <span style={{ fontSize: 13, color: 'var(--accent)', marginLeft: 6 }}>VCT</span>
             </motion.span>
           </div>

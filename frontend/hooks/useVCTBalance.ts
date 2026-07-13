@@ -10,7 +10,7 @@ export const useVCTBalance = (publicKey: string) => {
   );
 
   return {
-    sstBalance: data?.sstBalance || '0',
+    vctBalance: data?.vctBalance || '0',
     xlmBalance: data?.xlmBalance || '0',
     hasTrustline: data?.hasTrustline || false,
     isLoading,

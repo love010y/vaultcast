@@ -13,7 +13,7 @@ type TokenDir = 'VCT_TO_XLM' | 'XLM_TO_VCT';
 
 export default function SwapPage() {
   const { isConnected, connect, publicKey } = useFreighter();
-  const { sstBalance, xlmBalance, mutate } = useVCTBalance(publicKey);
+  const { vctBalance, xlmBalance, mutate } = useVCTBalance(publicKey);
   const { price } = useVCTPrice();
   const [dir, setDir] = useState<TokenDir>('VCT_TO_XLM');
   const [amountIn, setAmountIn] = useState('');
@@ -25,7 +25,7 @@ export default function SwapPage() {
   const flip = () => setDir((d) => (d === 'VCT_TO_XLM' ? 'XLM_TO_VCT' : 'VCT_TO_XLM'));
   const fromToken = dir === 'VCT_TO_XLM' ? 'VCT' : 'XLM';
   const toToken = dir === 'VCT_TO_XLM' ? 'XLM' : 'VCT';
-  const fromBalance = dir === 'VCT_TO_XLM' ? sstBalance : xlmBalance;
+  const fromBalance = dir === 'VCT_TO_XLM' ? vctBalance : xlmBalance;
   const priceVal = parseFloat(price) || 0.05;
   const amountOut = displayQuote(priceVal, amountIn, dir);
 
@@ -53,12 +53,12 @@ export default function SwapPage() {
       const rpcUrl = SOROBAN_RPC_URL;
       const networkPassphrase = NETWORK_PASSPHRASE;
       const poolContractId = POOL_CONTRACT;
-      const sstTokenId = TOKEN_CONTRACT;
+      const vctTokenId = TOKEN_CONTRACT;
       const xlmTokenId = XLM_CONTRACT;
 
       const server = new SorobanRpc.Server(rpcUrl, { allowHttp: true });
       const contract = new Contract(poolContractId);
-      const tokenInId = dir === 'VCT_TO_XLM' ? sstTokenId : xlmTokenId;
+      const tokenInId = dir === 'VCT_TO_XLM' ? vctTokenId : xlmTokenId;
 
       // amount_in is in stroops (10^7)
       const amountInStroops = Math.floor(parseFloat(amountIn) * 1e7);
