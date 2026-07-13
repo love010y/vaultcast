@@ -12,7 +12,7 @@
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js_14-black?logo=next.js)](https://nextjs.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-**Demo Video:** [Watch Walkthrough Demo](./screenshots/demo.gif)
+**Live App:** [https://vaultcast.barndoorway.workers.dev/](https://vaultcast.barndoorway.workers.dev/) &nbsp;|&nbsp; **Demo Video:** [Watch Walkthrough Demo](./screenshots/demo.gif)
 
 </div>
 
